@@ -461,14 +461,14 @@ onMounted(grow)
 @media (max-width: 480px) { .scale { flex-direction: column; align-items: stretch; } .scale__end--max { text-align: right; } .scale__opt { flex: 1; width: auto; min-width: 40px; } .scale__row { flex-wrap: nowrap; } }
 
 /* 評分 */
-.stars { display: flex; align-items: center; gap: .1rem; }
+.stars { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem; }
 .star { position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
 .star svg { width: 30px; height: 30px; }
 .star path { fill: transparent; stroke: var(--pencil); stroke-width: 1.4; stroke-linejoin: round; transition: fill .12s, stroke .12s; }
 .star--on path, .star--hover path { fill: var(--red); stroke: var(--red); }
 .stars:hover .star--on:not(.star--hover) path { fill: var(--red-wash); }
 .star:has(.choice__input:focus-visible) { box-shadow: var(--focus); border-radius: 50%; }
-.stars__value { margin-left: .6rem; color: var(--pencil); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.stars__value { white-space: nowrap; flex: none; margin-left: .6rem; color: var(--pencil); font-variant-numeric: tabular-nums; font-size: .9rem; }
 
 /* 上傳 */
 .drop {

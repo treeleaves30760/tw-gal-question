@@ -9,7 +9,7 @@
 
 export const THEME_PRESETS = {
   exam: { label: '黃卷考卷', description: '再生紙黃、油墨褐黑、紅筆批改；題目卡像考卷大題，選項用紅筆圈起來。' },
-  letter: { label: '便箋', description: '米白信紙配藍色橫線與手寫感字體，適合心得、回饋、留言。' },
+  letter: { label: '便箋', description: '米白信紙、紅色邊線與手寫感的楷體，語氣比較柔軟，適合心得、回饋、留言。' },
   minimal: { label: '素白', description: '白底黑字、無裝飾，資訊密度高，適合報名表與一般問卷。' },
   night: { label: '夜橘海報', description: '深藍夜色配橘色重點，大標題海報感，適合宣傳性的徵集。' }
 } as const

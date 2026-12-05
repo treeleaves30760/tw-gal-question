@@ -117,3 +117,21 @@ for (const preset of ['exam', 'letter', 'minimal', 'night'] as const) {
     }
   })
 }
+
+test('首頁：說明平台、列出收件中的表單、示範可以操作', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('出一張卷')
+  await page.getByRole('link', { name: /Gal同好會題目徵集/ }).first().waitFor()
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(axe.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' | ')}`)).toEqual([])
+  // 四種紙共用同一份答案
+  await page.locator('#paper-stack [data-preset="exam"]').getByRole('radio', { name: '不會', exact: true }).check()
+  await page.getByRole('tab', { name: '夜橘海報' }).click()
+  await expect(page.locator('#paper-stack [data-preset="night"]').getByRole('radio', { name: '不會', exact: true })).toBeChecked()
+  await expect(page.locator('#paper-stack [data-preset="night"]').getByLabel(/差在哪裡/)).toBeVisible()
+  // 公式引擎
+  await page.getByLabel('CLANNAD 的狀態').selectOption('採用')
+  await expect(page.locator('.mini__val').first()).toHaveText('3')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
