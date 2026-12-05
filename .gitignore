@@ -1,0 +1,15 @@
+node_modules/
+.nuxt/
+.output/
+.data/
+data/
+coverage/
+.env
+.env.*
+!.env.example
+deploy/k3s/deploy.env
+.DS_Store
+playwright-report/
+test-results/
+shots/
+.e2e-data/

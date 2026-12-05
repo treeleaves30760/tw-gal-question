@@ -1,0 +1,41 @@
+# host nginx → k3s NodePort 的反向代理範本
+#
+#   sudo cp deploy/nginx-gal-question.conf.example /etc/nginx/conf.d/gal-question.conf
+#   sudo vi /etc/nginx/conf.d/gal-question.conf     # 改 server_name 與 NodePort
+#   sudo nginx -t && sudo systemctl reload nginx
+#   sudo certbot --nginx -d <你的網域>              # certbot 會補上 443 區塊與 301
+#
+# X-Forwarded-For 一定要用 $remote_addr（覆寫）：應用設定 NUXT_TRUSTED_PROXY_HOPS=1，
+# 取最右一筆當來源 IP。改成 $proxy_add_x_forwarded_for 會讓用戶端能偽造來源、繞過限流。
+limit_req_zone $binary_remote_addr zone=galq_general:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=galq_write:10m   rate=2r/s;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name gal-question.example.com;
+
+    # 一次投稿可以帶很多題；應用層上限 768 KiB，後台批次寫入上限 2 MiB
+    client_max_body_size 3m;
+
+    proxy_connect_timeout 10s;
+    proxy_read_timeout 60s;
+    proxy_redirect off;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    set $galq_upstream http://127.0.0.1:30302;
+
+    location / {
+        limit_req zone=galq_general burst=40 nodelay;
+        proxy_pass $galq_upstream;
+    }
+
+    # 投稿與登入：限得更緊
+    location ~ ^/api/(forms/[^/]+/submit|admin/login)$ {
+        limit_req zone=galq_write burst=5 nodelay;
+        proxy_pass $galq_upstream;
+    }
+}
