@@ -75,7 +75,7 @@ export default defineNuxtConfig({
     externals: { external: ['better-sqlite3'] }
   },
   vite: {
-    optimizeDeps: { include: ['hyperformula', 'fflate'] }
+    optimizeDeps: { include: ['fflate'] }
   },
   typescript: { strict: true }
 })

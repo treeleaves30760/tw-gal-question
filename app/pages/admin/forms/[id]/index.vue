@@ -94,8 +94,8 @@ const viewRows = computed<number[]>(() => {
     const { col, dir } = sort.value
     const m = dir === 'asc' ? 1 : -1
     rows = [...rows].sort((a, b) => {
-      const va = w.hf.getCellValue({ sheet: t.sheetId, row: a, col })
-      const vb = w.hf.getCellValue({ sheet: t.sheetId, row: b, col })
+      const va = w.engine.getCellValue({ sheet: t.sheetId, row: a, col })
+      const vb = w.engine.getCellValue({ sheet: t.sheetId, row: b, col })
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * m
       const sa = w.value(t, a, col)
       const sb = w.value(t, b, col)
@@ -151,11 +151,11 @@ function cellClass(row: number, col: number) {
     if (c?.kind === 'id' || c?.kind === 'created') cls.push('c-meta')
     if (c?.kind === 'status') cls.push(`c-status c-status--${t.items[row - 1]?.status}`)
     if (w.isFilled(t, row, col)) cls.push('c-fill')
-  } else if (w.hf.doesCellHaveFormula({ sheet: t.sheetId, row, col })) cls.push('c-formula')
-  const v = w.hf.getCellValue({ sheet: t.sheetId, row, col })
+  } else if (w.engine.doesCellHaveFormula({ sheet: t.sheetId, row, col })) cls.push('c-formula')
+  const v = w.engine.getCellValue({ sheet: t.sheetId, row, col })
   // 自由分頁：文字太長而右邊是空格時，像 Google 試算表一樣延伸過去顯示
   if (t.tab.kind === 'free' && typeof v === 'string' && v && col + 1 < t.columns.length
-    && w.hf.getCellValue({ sheet: t.sheetId, row, col: col + 1 }) === null) cls.push('c-spill')
+    && w.engine.getCellValue({ sheet: t.sheetId, row, col: col + 1 }) === null) cls.push('c-spill')
   if (typeof v === 'number' && c?.kind !== 'id') cls.push('c-num')
   return cls.join(' ')
 }

@@ -13,3 +13,4 @@ playwright-report/
 test-results/
 shots/
 .e2e-data/
+.shot-data/

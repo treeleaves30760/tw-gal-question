@@ -1,6 +1,7 @@
 /**
- * 公式字串的小工具。公式引擎（HyperFormula）只認得加了單引號的非 ASCII 分頁名稱，
- * 但大家習慣照 Google 試算表的寫法直接打 =COUNTIF(題目!D:D, "採用")，所以存檔前先幫忙補引號。
+ * 公式字串的小工具。大家習慣照 Google 試算表的寫法直接打 =COUNTIF(題目!D:D, "採用")，
+ * 中文輸入法也常打出全形的逗號、括號；這裡統一整理成標準寫法：
+ * 非 ASCII 分頁名稱補上單引號、全形標點換成半形，這樣匯出到 Excel 也能直接算。
  */
 
 type Piece = { text: string, kind: 'code' | 'string' | 'sheet' }
@@ -40,13 +41,22 @@ export function quoteSheetName(name: string): string {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** =COUNTIF(題目!D:D,"x") → =COUNTIF('題目'!D:D,"x") */
+const FULLWIDTH: Record<string, string> = {
+  '，': ',', '（': '(', '）': ')', '；': ';', '：': ':', '！': '!', '＜': '<', '＞': '>',
+  '＝': '=', '＋': '+', '－': '-', '＊': '*', '／': '/', '＆': '&', '＾': '^', '％': '%', '＄': '$', '\u3000': ' '
+}
+const FULLWIDTH_RE = new RegExp(`[${Object.keys(FULLWIDTH).join('')}]`, 'g')
+
+/** =COUNTIF(題目!D:D，"x") → =COUNTIF('題目'!D:D,"x") */
 export function normalizeFormula(raw: string, sheetNames: string[]): string {
-  if (!raw.startsWith('=')) return raw
+  if (!/^[=＝]/.test(raw)) return raw
   const names = [...sheetNames].filter(n => quoteSheetName(n) !== n).sort((a, b) => b.length - a.length)
-  if (!names.length) return raw
-  const re = new RegExp(`(^|[^A-Za-z0-9_\\u0080-\\uFFFF])(${names.map(escapeRe).join('|')})!`, 'g')
-  return split(raw).map(p => p.kind === 'code' ? p.text.replace(re, (_m, pre: string, name: string) => `${pre}${quoteSheetName(name)}!`) : p.text).join('')
+  let out = `=${raw.slice(1)}`
+  if (names.length) {
+    const re = new RegExp(`(^|[^A-Za-z0-9_\\u0080-\\uFFFF])(${names.map(escapeRe).join('|')})[!！]`, 'g')
+    out = split(out).map(p => p.kind === 'code' ? p.text.replace(re, (_m, pre: string, name: string) => `${pre}${quoteSheetName(name)}!`) : p.text).join('')
+  }
+  return split(out).map(p => p.kind === 'code' ? p.text.replace(FULLWIDTH_RE, ch => FULLWIDTH[ch]!) : p.text).join('')
 }
 
 const REF = /(^|[^A-Za-z0-9_.$])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])/g

@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from 'fflate'
-import { DetailedCellError } from 'hyperformula'
+import { CellError } from '#shared/sheet'
 import { columnLetter } from '#shared/formula'
 import type { Workbook, TabModel } from './workbook'
 
@@ -56,14 +56,14 @@ export function exportXlsx(wb: Workbook, filename: string) {
       for (let c = 0; c < t.columns.length; c++) {
         const addr = { sheet: t.sheetId, row: r, col: c }
         const ref = `${columnLetter(c)}${r + 1}`
-        const formula = wb.hf.getCellFormula(addr)
-        const value = wb.hf.getCellValue(addr)
+        const formula = wb.engine.getCellFormula(addr)
+        const value = wb.engine.getCellValue(addr)
         const style = t.tab.kind === 'responses' && r === 0 ? ' s="1"' : ''
         if (formula) {
           const f = `<f>${esc(formula.slice(1))}</f>`
           if (typeof value === 'number') cells.push(`<c r="${ref}"${style}>${f}<v>${value}</v></c>`)
           else if (typeof value === 'boolean') cells.push(`<c r="${ref}" t="b"${style}>${f}<v>${value ? 1 : 0}</v></c>`)
-          else if (value instanceof DetailedCellError) cells.push(`<c r="${ref}" t="e"${style}>${f}<v>${esc(value.value)}</v></c>`)
+          else if (value instanceof CellError) cells.push(`<c r="${ref}" t="e"${style}>${f}<v>${esc(value.value)}</v></c>`)
           else cells.push(`<c r="${ref}" t="str"${style}>${f}<v>${esc(String(value ?? ''))}</v></c>`)
         } else if (typeof value === 'number') {
           cells.push(`<c r="${ref}"${style}><v>${value}</v></c>`)

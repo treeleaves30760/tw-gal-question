@@ -22,7 +22,8 @@
 - **表單編輯器**（類似 Google 表單）：卷頭、投稿人欄位、可重複的區塊、欄位題型、選項（含「其他：＿＿」）、哪些欄位要沿用。右側即時預覽
 - **試算表**（類似 Google 試算表）：
   - 每個區塊一張回應分頁，另外可以自己開分頁
-  - 公式引擎是 [HyperFormula](https://hyperformula.handsontable.com/)，支援約 400 個函數，也能跨分頁引用（`=COUNTIFS(題目!D:D,A2,題目!K:K,"採用")`）
+  - 公式引擎是自己寫的（`shared/sheet/`），寫法跟 Google 試算表相同，可以跨分頁引用（`=COUNTIFS(題目!D:D,A2,題目!K:K,"採用")`），全形逗號、括號也看得懂
+  - 支援 128 個常用函數：彙總（SUM、COUNTIFS、SUMIFS、AVERAGEIFS、COUNTUNIQUE…）、邏輯（IF、IFS、IFERROR、SWITCH…）、查找（VLOOKUP、INDEX／MATCH、XLOOKUP、FILTER、UNIQUE、SORT）、文字（LEN、TEXTJOIN、SUBSTITUTE、REGEXMATCH、TEXT…）、日期（TODAY、DATE、YEAR、DAYS、DATEDIF…），以及陣列運算（`SUMPRODUCT((C2:C99="阿明")*(K2:K99="採用"))`）
   - 照 Google 試算表的習慣，直接打 `題目!D:D` 就好，中文分頁名稱的引號會自動補上
   - 可以新增「自訂欄」，並設定整欄公式，以第 2 列為準自動套到每一列
   - 審稿狀態（待審／採用／保留／待修改／重複／不採用／垃圾桶），可批次標記
@@ -35,7 +36,7 @@
 
 ## 技術
 
-Nuxt 4（Vue 3 + Nitro）、SQLite（better-sqlite3）、HyperFormula 3.5（GPL-3.0）、fflate（產生 XLSX）。
+Nuxt 4（Vue 3 + Nitro）、SQLite（better-sqlite3）、fflate（產生 XLSX）。公式引擎自行開發，不依賴任何傳染性授權的套件。
 
 安全基線：
 
@@ -82,4 +83,6 @@ cp deploy/k3s/deploy.env.example deploy/k3s/deploy.env # APP_HOST、NODE_CIDR、
 
 ## 授權
 
-GPL-3.0-only（公式引擎 HyperFormula 3.x 採 GPL-3.0 授權）。
+MIT。
+
+為了保持可以閉源再利用，執行時用到的套件只收 MIT、ISC、BSD、Apache-2.0 等寬鬆授權；遇到 GPL 之類的傳染性授權套件，就自己開發替代品。檢查方式：`npx license-checker-rseidelsohn --production --summary`。

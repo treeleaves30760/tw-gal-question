@@ -1,10 +1,10 @@
 {
   "name": "tw-gal-question",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Gal同好會題目徵集：免登入投稿表單＋可打公式的試算表後台",
-  "license": "GPL-3.0-only",
+  "license": "MIT",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
@@ -23,7 +23,6 @@
   "dependencies": {
     "better-sqlite3": "13.2.0",
     "fflate": "0.8.3",
-    "hyperformula": "3.5.0",
     "nuxt": "4.7.1"
   },
   "devDependencies": {

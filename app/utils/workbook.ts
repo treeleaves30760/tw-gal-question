@@ -1,4 +1,4 @@
-import { HyperFormula, DetailedCellError } from 'hyperformula'
+import { FormulaEngine, CellError } from '#shared/sheet'
 import { displayAnswer, type FormField, type FormSchema, type Answers } from '#shared/schema'
 import { ITEM_STATUSES, statusLabel } from '#shared/status'
 import { columnLetter, normalizeFormula, shiftFormulaRows } from '#shared/formula'
@@ -92,7 +92,7 @@ const asText = (s: string) => (s === '' ? null : `'${s}`)
 
 /* ───────── 活頁簿 ───────── */
 export class Workbook {
-  hf: HyperFormula
+  engine: FormulaEngine
   tabs: TabModel[] = []
   data: WorkbookData
 
@@ -143,16 +143,10 @@ export class Workbook {
       }
     }
 
-    this.hf = HyperFormula.buildFromSheets(sheets, {
-      licenseKey: 'gpl-v3',
-      useArrayArithmetic: true,
-      dateFormats: ['YYYY-MM-DD', 'YYYY/MM/DD'],
-      maxRows: 20000,
-      maxColumns: 200
-    })
+    this.engine = FormulaEngine.buildFromSheets(sheets, { maxRows: 20000, maxColumns: 200 })
     this.tabs = plans.map(p => ({
       tab: p.tab,
-      sheetId: this.hf.getSheetId(p.tab.name)!,
+      sheetId: this.engine.getSheetId(p.tab.name)!,
       columns: p.columns,
       items: p.items,
       firstRow: p.firstRow,
@@ -163,25 +157,25 @@ export class Workbook {
   sheetNames() { return this.tabs.map(t => t.tab.name) }
 
   value(t: TabModel, row: number, col: number): string {
-    const v = this.hf.getCellValue({ sheet: t.sheetId, row, col })
+    const v = this.engine.getCellValue({ sheet: t.sheetId, row, col })
     return formatValue(v)
   }
 
   isError(t: TabModel, row: number, col: number): boolean {
-    return this.hf.getCellValue({ sheet: t.sheetId, row, col }) instanceof DetailedCellError
+    return this.engine.getCellValue({ sheet: t.sheetId, row, col }) instanceof CellError
   }
 
   errorMessage(t: TabModel, row: number, col: number): string {
-    const v = this.hf.getCellValue({ sheet: t.sheetId, row, col })
-    return v instanceof DetailedCellError ? (v.message || v.value) : ''
+    const v = this.engine.getCellValue({ sheet: t.sheetId, row, col })
+    return v instanceof CellError ? `${v.value} ${v.message}` : ''
   }
 
   /** 編輯時看到的原始內容：公式顯示公式，資料顯示文字 */
   raw(t: TabModel, row: number, col: number): string {
     const addr = { sheet: t.sheetId, row, col }
-    const formula = this.hf.getCellFormula(addr)
+    const formula = this.engine.getCellFormula(addr)
     if (formula) return formula
-    const v = this.hf.getCellSerialized(addr)
+    const v = this.engine.getCellSerialized(addr)
     if (v === null || v === undefined) return ''
     return String(v).replace(/^'/, '')
   }
@@ -198,23 +192,23 @@ export class Workbook {
   set(t: TabModel, row: number, col: number, content: string | number | null) {
     let v = content
     if (typeof v === 'string') v = v.startsWith('=') ? normalizeFormula(v, this.sheetNames()) : v
-    this.hf.setCellContents({ sheet: t.sheetId, row, col }, [[v]])
+    this.engine.setCellContents({ sheet: t.sheetId, row, col }, [[v]])
   }
 
   setText(t: TabModel, row: number, col: number, text: string) {
-    this.hf.setCellContents({ sheet: t.sheetId, row, col }, [[asText(text)]])
+    this.engine.setCellContents({ sheet: t.sheetId, row, col }, [[asText(text)]])
   }
 
   address(t: TabModel, row: number, col: number) {
     return `${columnLetter(col)}${row + 1}`
   }
 
-  destroy() { this.hf.destroy() }
+  destroy() { this.engine.destroy() }
 }
 
 export function formatValue(v: unknown): string {
   if (v === null || v === undefined) return ''
-  if (v instanceof DetailedCellError) return v.value
+  if (v instanceof CellError) return v.value
   if (typeof v === 'number') {
     if (Number.isInteger(v)) return String(v)
     return String(Number(v.toPrecision(10)))
