@@ -1,0 +1,185 @@
+/*
+ * 表單主題。每個 preset 是一整套變數＋少量版面語彙；元件只讀變數，所以換主題不用改元件。
+ * .gq-theme 包住整個公開頁（活動頁、表單頁），data-scheme 可以固定淺色或深色。
+ * 使用者在後台調的顏色、字體與自訂 CSS 由 themeCss() 產生，接在這些規則之後。
+ */
+.gq-theme {
+  --fallback-serif: 'Source Han Serif TC', 'PMingLiU', serif;
+  --fallback-sans: 'Source Han Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --radius: 2px;
+  --gap: 1;
+  min-height: 100vh;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.gq-theme[data-density='compact'] { --gap: .72; }
+
+/* ───────── 黃卷考卷 ───────── */
+.gq-theme[data-preset='exam'] {
+  --paper: #f2e3a0; --desk: #d9c374; --paper-hi: #f8edb9;
+  --ink: #2b2118; --pencil: #5f523b; --rule: #b9a257; --rule-soft: #d6c37a;
+  --red: #c3321d; --red-ink: #a52713; --red-wash: rgba(195, 50, 29, .09); --on-red: #fff8e6;
+  --field: rgba(255, 251, 228, .55);
+  --serif: 'Noto Serif TC', var(--fallback-serif);
+  --sans: 'Noto Sans TC', var(--fallback-sans);
+  color-scheme: light;
+}
+.gq-theme[data-preset='exam'][data-scheme='dark'] {
+  --paper: #1b170e; --desk: #0f0c06; --paper-hi: #241f13;
+  --ink: #efe2b4; --pencil: #b7a77c; --rule: #5e5231; --rule-soft: #3d3520;
+  --red: #ff7b5f; --red-ink: #ff9a82; --red-wash: rgba(255, 123, 95, .1); --on-red: #1b170e;
+  --field: rgba(255, 240, 190, .035);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .gq-theme[data-preset='exam']:not([data-scheme='light']) {
+    --paper: #1b170e; --desk: #0f0c06; --paper-hi: #241f13;
+    --ink: #efe2b4; --pencil: #b7a77c; --rule: #5e5231; --rule-soft: #3d3520;
+    --red: #ff7b5f; --red-ink: #ff9a82; --red-wash: rgba(255, 123, 95, .1); --on-red: #1b170e;
+    --field: rgba(255, 240, 190, .035);
+    color-scheme: dark;
+  }
+}
+
+/* ───────── 便箋：信紙橫線、藍墨水、手寫字 ───────── */
+.gq-theme[data-preset='letter'] {
+  --paper: #fbf7ee; --desk: #e9e2d2; --paper-hi: #fffdf7;
+  --ink: #22324d; --pencil: #4f5d75; --rule: #9fb2cf; --rule-soft: #d7e0ee;
+  --red: #c2405a; --red-ink: #9e2d45; --red-wash: rgba(194, 64, 90, .08); --on-red: #fffaf3;
+  --field: rgba(255, 255, 255, .6);
+  --serif: 'LXGW WenKai TC', var(--fallback-serif);
+  --sans: 'LXGW WenKai TC', var(--fallback-sans);
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(34, 50, 77, .08), 0 22px 44px -26px rgba(34, 50, 77, .35);
+  color-scheme: light;
+}
+.gq-theme[data-preset='letter'][data-scheme='dark'] {
+  --paper: #161a24; --desk: #0e1118; --paper-hi: #1d2230;
+  --ink: #e6e1d4; --pencil: #a9b0c0; --rule: #46506a; --rule-soft: #2a3142;
+  --red: #f0839a; --red-ink: #f6a4b5; --red-wash: rgba(240, 131, 154, .1); --on-red: #161a24;
+  --field: rgba(255, 255, 255, .03);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .gq-theme[data-preset='letter']:not([data-scheme='light']) {
+    --paper: #161a24; --desk: #0e1118; --paper-hi: #1d2230;
+    --ink: #e6e1d4; --pencil: #a9b0c0; --rule: #46506a; --rule-soft: #2a3142;
+    --red: #f0839a; --red-ink: #f6a4b5; --red-wash: rgba(240, 131, 154, .1); --on-red: #161a24;
+    --field: rgba(255, 255, 255, .03);
+    color-scheme: dark;
+  }
+}
+
+/* ───────── 素白：資訊密度高、方框輸入 ───────── */
+.gq-theme[data-preset='minimal'] {
+  --paper: #ffffff; --desk: #f1f2f4; --paper-hi: #f7f8f9;
+  --ink: #16181d; --pencil: #545b67; --rule: #b9bec7; --rule-soft: #e3e6ea;
+  --red: #0f6e57; --red-ink: #0a5241; --red-wash: rgba(15, 110, 87, .08); --on-red: #ffffff;
+  --field: #ffffff;
+  --serif: 'Noto Sans TC', var(--fallback-sans);
+  --sans: 'Noto Sans TC', var(--fallback-sans);
+  --radius: 6px;
+  --shadow: 0 1px 2px rgba(22, 24, 29, .06), 0 10px 30px -18px rgba(22, 24, 29, .25);
+  color-scheme: light;
+}
+.gq-theme[data-preset='minimal'][data-scheme='dark'] {
+  --paper: #121417; --desk: #0a0b0d; --paper-hi: #191c20;
+  --ink: #eceef1; --pencil: #a3a9b4; --rule: #474d57; --rule-soft: #262a30;
+  --red: #4fc4a3; --red-ink: #7ad6bc; --red-wash: rgba(79, 196, 163, .1); --on-red: #0a0b0d;
+  --field: #16191d;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .gq-theme[data-preset='minimal']:not([data-scheme='light']) {
+    --paper: #121417; --desk: #0a0b0d; --paper-hi: #191c20;
+    --ink: #eceef1; --pencil: #a3a9b4; --rule: #474d57; --rule-soft: #262a30;
+    --red: #4fc4a3; --red-ink: #7ad6bc; --red-wash: rgba(79, 196, 163, .1); --on-red: #0a0b0d;
+    --field: #16191d;
+    color-scheme: dark;
+  }
+}
+
+/* ───────── 夜橘海報：永遠是夜晚 ───────── */
+.gq-theme[data-preset='night'] {
+  --paper: #11141d; --desk: #0a0c12; --paper-hi: #181c28;
+  --ink: #efe8da; --pencil: #a9a497; --rule: #3c4152; --rule-soft: #232838;
+  --red: #ff8a3d; --red-ink: #ffa76b; --red-wash: rgba(255, 138, 61, .1); --on-red: #11141d;
+  --field: rgba(255, 255, 255, .03);
+  --serif: 'Noto Serif TC', var(--fallback-serif);
+  --sans: 'Noto Sans TC', var(--fallback-sans);
+  --radius: 0px;
+  --shadow: none;
+  color-scheme: dark;
+}
+.gq-theme[data-preset='night'][data-scheme='light'] {
+  --paper: #f3ede1; --desk: #e7dfcf; --paper-hi: #fbf7ef;
+  --ink: #141824; --pencil: #545868; --rule: #a7a291; --rule-soft: #d9d2c1;
+  --red: #c4540c; --red-ink: #9c4209; --red-wash: rgba(196, 84, 12, .08); --on-red: #fff;
+  --field: rgba(255, 255, 255, .5);
+  color-scheme: light;
+}
+
+/* ═════════ preset 的版面語彙 ═════════ */
+
+/* 黃卷以外不需要再生紙紋理 */
+.gq-theme:not([data-preset='exam']) .paper-grain { background-image: none; }
+
+/* 便箋：卡片是一張張信紙，作答框有橫線 */
+.gq-theme[data-preset='letter'] .gq-form { border-radius: 14px; }
+.gq-theme[data-preset='letter'] .gq-head { text-align: left; border-bottom: 0; }
+.gq-theme[data-preset='letter'] .gq-head h1 { letter-spacing: .04em; font-weight: 700; }
+.gq-theme[data-preset='letter'] .gq-card,
+.gq-theme[data-preset='letter'] .gq-single {
+  background: var(--paper-hi);
+  border: 1px solid var(--rule-soft); border-radius: var(--radius);
+  padding: 22px 22px 26px 34px; margin-bottom: 18px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .03);
+  position: relative;
+}
+.gq-theme[data-preset='letter'] .gq-card::before,
+.gq-theme[data-preset='letter'] .gq-single::before {
+  content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px; background: var(--red); opacity: .35;
+}
+.gq-theme[data-preset='letter'] .gq-card + .gq-card { border-top: 1px solid var(--rule-soft); }
+.gq-theme[data-preset='letter'] .gq-section-title { font-weight: 700; letter-spacing: .06em; }
+.gq-theme[data-preset='letter'] .btn { border-radius: 999px; }
+
+/* 素白：方框輸入、左對齊、小而清楚的標題 */
+.gq-theme[data-preset='minimal'] .gq-form { border-radius: 10px; }
+.gq-theme[data-preset='minimal'] .gq-head { text-align: left; border-bottom: 1px solid var(--rule-soft); }
+.gq-theme[data-preset='minimal'] .gq-head h1 { font-size: clamp(1.7rem, 4.6vw, 2.4rem); letter-spacing: .02em; font-weight: 700; }
+.gq-theme[data-preset='minimal'] .gq-section-title { font-size: 1.2rem; font-weight: 700; letter-spacing: .02em; }
+.gq-theme[data-preset='minimal'] .gq-card { border: 1px solid var(--rule-soft); border-radius: var(--radius); padding: 18px 18px 22px; margin-bottom: 14px; background: var(--paper-hi); }
+.gq-theme[data-preset='minimal'] .gq-card:first-child { border-top: 1px solid var(--rule-soft); }
+.gq-theme[data-preset='minimal'] .line,
+.gq-theme[data-preset='minimal'] .select__el {
+  border: 1px solid var(--rule); border-radius: var(--radius); padding: .45rem .7rem; background: var(--field);
+}
+.gq-theme[data-preset='minimal'] .line:focus-visible,
+.gq-theme[data-preset='minimal'] .select__el:focus-visible { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-wash); background: var(--field); border-radius: var(--radius); }
+.gq-theme[data-preset='minimal'] .box__area { border-width: 1px; border-color: var(--rule); border-radius: var(--radius); background: var(--field); }
+.gq-theme[data-preset='minimal'] .field__label { letter-spacing: .01em; }
+
+/* 夜橘海報：超大標題、細線框、重點色當螢光筆 */
+.gq-theme[data-preset='night'] .gq-form { box-shadow: none; border: 1px solid var(--rule-soft); }
+.gq-theme[data-preset='night'] .gq-head { text-align: left; border-bottom: 1px solid var(--rule); padding-bottom: 36px; }
+.gq-theme[data-preset='night'] .gq-head h1 {
+  font-size: clamp(2.6rem, 10vw, 5.4rem); line-height: 1.05; letter-spacing: .01em; font-weight: 900;
+}
+.gq-theme[data-preset='night'] .gq-head .gq-kicker { color: var(--red); letter-spacing: .12em; }
+.gq-theme[data-preset='night'] .gq-section-title { font-size: clamp(1.4rem, 4vw, 2rem); }
+.gq-theme[data-preset='night'] .gq-card { border: 1px solid var(--rule); padding: 22px 20px 26px; margin-bottom: 16px; }
+.gq-theme[data-preset='night'] .gq-card:first-child { border-top: 1px solid var(--rule); }
+.gq-theme[data-preset='night'] .line, .gq-theme[data-preset='night'] .select__el { border-bottom-color: var(--rule); }
+.gq-theme[data-preset='night'] .box__area { border-color: var(--rule); border-width: 1px; }
+.gq-theme[data-preset='night'] .btn--red { color: var(--on-red); }
+
+/* 預覽與草稿提示 */
+.gq-banner {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; gap: .8rem; align-items: center; justify-content: center; flex-wrap: wrap;
+  padding: .45rem 1rem; font-size: .88rem; font-weight: 700;
+  background: var(--ink); color: var(--paper);
+}
+.gq-banner a { color: inherit; }

@@ -26,20 +26,20 @@ const securityHeaders = {
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/themes.css', '~/assets/css/admin.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'zh-Hant-TW' },
-      title: 'Gal同好會題目徵集',
+      title: 'Gal同好會',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Galgame 評量卷（黃卷）題目徵集：不用登入，寫下題目、答案與註解就能投稿。' },
+        { name: 'description', content: 'Gal同好會的題目徵集、活動報名與問卷。不用登入，打開就能填。' },
         { name: 'color-scheme', content: 'light dark' },
         { name: 'theme-color', content: '#f4e7a1', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#17130c', media: '(prefers-color-scheme: dark)' },
         { name: 'referrer', content: 'strict-origin-when-cross-origin' },
-        { property: 'og:title', content: 'Gal同好會題目徵集' },
-        { property: 'og:description', content: '來出一題吧：柚子社、枕社、Key 社、總複習，題目、答案、註解一次寫好。' },
+        { property: 'og:title', content: 'Gal同好會' },
+        { property: 'og:description', content: '同好會的題目徵集、活動報名與問卷都在這裡。' },
         { property: 'og:type', content: 'website' }
       ],
       link: [
@@ -56,7 +56,9 @@ export default defineNuxtConfig({
   routeRules: {
     '/**': { headers: securityHeaders },
     '/admin/**': { ssr: false, headers: { ...securityHeaders, 'X-Robots-Tag': 'noindex, nofollow' } },
-    '/api/**': { headers: { ...securityHeaders, 'Cache-Control': 'no-store' } }
+    '/api/**': { headers: { ...securityHeaders, 'Cache-Control': 'no-store' } },
+    // 素材的快取與安全標頭由 sendUpload 自己設定
+    '/api/assets/**': { headers: { 'X-Content-Type-Options': 'nosniff' } }
   },
   runtimeConfig: {
     databasePath: './data/gal-question.sqlite',
@@ -67,6 +69,8 @@ export default defineNuxtConfig({
     trustProxy: false,
     // 0＝完全忽略 X-Forwarded-For；N＝前面有 N 層可信代理，取 XFF 由右往左第 N 筆
     trustedProxyHops: 0,
+    // 上傳檔案總容量上限（MB）
+    uploadQuotaMb: 1500,
     public: {
       appUrl: 'http://localhost:3000'
     }

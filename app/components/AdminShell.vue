@@ -9,10 +9,11 @@ const route = useRoute()
     <header class="bar">
       <NuxtLink to="/admin" class="bar__brand">
         <span class="bar__mark" aria-hidden="true">卷</span>
-        <span>題目徵集・後台</span>
+        <span>Gal同好會・後台</span>
       </NuxtLink>
       <nav class="bar__nav" aria-label="後台">
-        <NuxtLink to="/admin" :aria-current="route.path === '/admin' ? 'page' : undefined">表單</NuxtLink>
+        <NuxtLink to="/admin" :aria-current="route.path === '/admin' || route.path.startsWith('/admin/events') || route.path.startsWith('/admin/forms') ? 'page' : undefined">活動</NuxtLink>
+        <NuxtLink to="/admin/tokens" :aria-current="route.path === '/admin/tokens' ? 'page' : undefined">API</NuxtLink>
         <NuxtLink to="/admin/accounts" :aria-current="route.path === '/admin/accounts' ? 'page' : undefined">管理員</NuxtLink>
       </nav>
       <div class="bar__me">

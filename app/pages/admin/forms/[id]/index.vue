@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { displayAnswer, type Answers } from '#shared/schema'
+import type { Answers } from '#shared/schema'
 import { ITEM_STATUSES, statusFromLabel, statusLabel } from '#shared/status'
 import { columnLetter, shiftFormulaRows } from '#shared/formula'
-import { Workbook, type ApiItem, type TabModel, type WorkbookData, type ExtraColumn } from '~/utils/workbook'
+import { Workbook, answerCell, type ApiItem, type TabModel, type WorkbookData, type ExtraColumn } from '~/utils/workbook'
 import type { CellEdit, GridColumn } from '~/components/SheetGrid.vue'
 
 definePageMeta({ middleware: 'admin' })
@@ -192,8 +192,8 @@ function applyItems(updated: ApiItem[]) {
       if (!subs.has(item.submissionId)) return
       const row = i + 1
       t.columns.forEach((c, col) => {
-        if (c.kind === 'respondent') w.setText(t, row, col, displayAnswer(c.field!, item.respondent))
-        else if (fresh && c.kind === 'field') w.setText(t, row, col, displayAnswer(c.field!, item.data))
+        if (c.kind === 'respondent') w.set(t, row, col, answerCell(c.field!, item.respondent, d.files))
+        else if (fresh && c.kind === 'field') w.set(t, row, col, answerCell(c.field!, item.data, d.files))
         else if (fresh && c.kind === 'status') w.set(t, row, col, statusLabel(item.status))
         else if (fresh && c.kind === 'note') w.setText(t, row, col, item.note)
       })
@@ -477,7 +477,7 @@ async function doExport(kind: 'csv' | 'xlsx') {
   else exportXlsx(wb.value, data.value.form.title)
 }
 
-const publicPath = computed(() => (data.value?.form.isDefault ? '/' : `/f/${data.value?.form.slug}`))
+const publicPath = computed(() => `/${data.value?.form.eventSlug}/${data.value?.form.slug}`)
 const syncLabel = computed(() => {
   if (saving.value) return '儲存中…'
   return syncedAt.value ? `已同步 ${syncedAt.value.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}` : ''
@@ -527,8 +527,9 @@ const syncLabel = computed(() => {
           <span class="tools__gap" />
           <button type="button" class="btn btn--ghost btn--sm" @click="doExport('csv')">匯出 CSV</button>
           <button type="button" class="btn btn--ghost btn--sm" @click="doExport('xlsx')">匯出 Excel</button>
+          <NuxtLink :to="`/admin/forms/${formId}/summary`" class="btn btn--ghost btn--sm">統計</NuxtLink>
           <NuxtLink :to="`/admin/forms/${formId}/edit`" class="btn btn--ghost btn--sm">編輯表單</NuxtLink>
-          <a :href="publicPath" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">投稿頁</a>
+          <a :href="publicPath" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">表單頁</a>
         </div>
       </div>
 
@@ -644,6 +645,7 @@ const syncLabel = computed(() => {
         v-if="drawerItem && group"
         :item="drawerItem"
         :schema="data.form.schema"
+        :files="data.files.filter(f => f.submissionId === drawerItem!.submissionId)"
         :group="group"
         :position="String((drawerRow ?? 0) + 1)"
         :has-prev="drawerViewIndex > 0"

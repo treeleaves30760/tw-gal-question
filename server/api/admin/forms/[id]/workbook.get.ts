@@ -9,5 +9,6 @@ export default defineEventHandler((event) => {
     SELECT c.tab_id AS tabId, c.row_ref AS row, c.col_ref AS col, c.raw FROM cells c JOIN tabs t ON t.id = c.tab_id
     WHERE t.form_id = ?
   `).all(form.id)
-  return { form, tabs, items: listItems(form.id), cells, fetchedAt: new Date().toISOString() }
+  const files = uploadsForForm(form.id)
+  return { form, tabs, items: listItems(form.id), cells, files, fetchedAt: new Date().toISOString() }
 })

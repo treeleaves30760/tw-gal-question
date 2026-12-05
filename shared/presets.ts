@@ -1,12 +1,13 @@
 import type { FormSchema } from './schema'
 
 /**
- * 第一個徵集活動：2027 Galgame 評量卷（黃卷）。
- * 伺服器第一次啟動、資料庫裡還沒有任何表單時，會以這份 schema 建立預設表單。
- * 之後一律在後台的表單編輯器修改，這裡不會再被讀取。
+ * 範本。新增表單時可以從這裡挑一個開始；伺服器第一次啟動時也用黃卷範本建立第一個活動。
+ * 建立之後一律在後台編輯器或 API 修改，這裡不會再被讀取。
  */
 export const HUANGJUAN_2027: FormSchema = {
-  version: 1,
+  version: 2,
+  theme: { preset: 'exam' },
+  labels: { submit: '送出 {n} 題', done: '收到 {n} 筆，謝謝出題！', again: '再出一批', remove: '刪除這題', counter: '已出' },
   kicker: 'Galgame 評量卷・黃卷',
   title: 'Gal同好會題目徵集',
   intro: '群友出題，每題都要有「題目、答案、註解」。題目會編進活動當天發的紙本評量卷，註解印在解答頁，讓大家寫完還能對答案、看出處。可以一次出好幾題，草稿會自動存在這台裝置上。',
@@ -152,3 +153,60 @@ export const HUANGJUAN_2027: FormSchema = {
   ],
   thanks: '收到了！主辦會在整理題目時聯絡需要確認的地方。想到新題目隨時可以再出一批。'
 }
+
+export const BLANK_FORM: FormSchema = {
+  version: 2,
+  title: '新的表單',
+  meta: [],
+  chips: [],
+  respondent: [{ key: 'nickname', label: '暱稱', type: 'text', required: true, maxLength: 40 }],
+  groups: [{
+    key: 'items',
+    title: '回應',
+    itemLabel: '第 {n} 筆',
+    addLabel: '再加一筆',
+    min: 1,
+    max: 30,
+    fields: [{ key: 'content', label: '內容', type: 'textarea', required: true }]
+  }]
+}
+
+/** 活動回饋問卷：示範評分、刻度、條件顯示與上傳 */
+export const FEEDBACK_FORM: FormSchema = {
+  version: 2,
+  title: '活動回饋問卷',
+  intro: '花三分鐘告訴我們這次活動怎麼樣，下次會更好。',
+  meta: [],
+  chips: [],
+  theme: { preset: 'letter' },
+  labels: { submit: '送出回饋', done: '謝謝你的回饋！', again: '再填一份' },
+  respondent: [
+    { key: 'nickname', label: '暱稱', type: 'text', maxLength: 40, help: '可以不填，匿名也沒關係' }
+  ],
+  groups: [{
+    key: 'feedback',
+    title: '回饋',
+    itemLabel: '回饋',
+    addLabel: '再加一份',
+    min: 1,
+    max: 1,
+    fields: [
+      { key: 'overall', label: '整體滿意度', type: 'rating', required: true, max: 5 },
+      { key: 'difficulty', label: '題目難度', type: 'scale', required: true, min: 1, max: 5, minLabel: '太簡單', maxLabel: '太難' },
+      {
+        key: 'again', label: '下次還會參加嗎？', type: 'radio', required: true,
+        options: [{ value: 'yes', label: '會' }, { value: 'maybe', label: '看情況' }, { value: 'no', label: '不會' }]
+      },
+      { key: 'why_not', label: '可以說說原因嗎？', type: 'textarea', showIf: { field: 'again', op: 'in', value: ['maybe', 'no'] } },
+      { key: 'photo', label: '想分享的照片', type: 'file', accept: 'image', maxFiles: 3, maxSizeMB: 5 },
+      { key: 'comment', label: '其他想說的', type: 'textarea' }
+    ]
+  }]
+}
+
+export const FORM_TEMPLATES = {
+  blank: { label: '空白表單', schema: BLANK_FORM },
+  huangjuan: { label: '黃卷題目徵集', schema: HUANGJUAN_2027 },
+  feedback: { label: '活動回饋問卷', schema: FEEDBACK_FORM }
+} as const
+export type TemplateKey = keyof typeof FORM_TEMPLATES

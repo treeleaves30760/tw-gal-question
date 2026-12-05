@@ -11,3 +11,26 @@ export function requireForm(event: H3Event) {
   if (!form) throw createError({ statusCode: 404, message: '找不到這份表單' })
   return form
 }
+
+export function requireEvent(event: H3Event) {
+  const row = getEvent(idParam(event))
+  if (!row) throw createError({ statusCode: 404, message: '找不到這個活動' })
+  return row
+}
+
+/** v1 API：活動用網址代號或數字編號都可以 */
+export function eventFromParam(event: H3Event, ctx: TokenCtx) {
+  const ref = String(getRouterParam(event, 'event') ?? '')
+  const row = /^\d+$/.test(ref) ? getEvent(Number(ref)) : getEventBySlug(ref)
+  if (!row) throw createError({ statusCode: 404, message: `找不到活動「${ref}」` })
+  assertEventAccess(ctx, row.id)
+  return row
+}
+
+export function formFromParam(event: H3Event, ctx: TokenCtx) {
+  const ev = eventFromParam(event, ctx)
+  const ref = String(getRouterParam(event, 'form') ?? '')
+  const form = /^\d+$/.test(ref) ? getForm(Number(ref)) : getFormByPath(ev.slug, ref)
+  if (!form || form.eventId !== ev.id) throw createError({ statusCode: 404, message: `活動「${ev.slug}」底下沒有表單「${ref}」` })
+  return { event: ev, form }
+}

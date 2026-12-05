@@ -1,9 +1,9 @@
 {
   "name": "tw-gal-question",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Gal同好會題目徵集：免登入投稿表單＋可打公式的試算表後台",
+  "description": "Gal同好會徵集平台：多活動、多表單的免登入徵集＋可打公式的試算表後台＋給 AI 助手的 API",
   "license": "MIT",
   "scripts": {
     "dev": "nuxt dev",

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 async function seed(page: Page) {
-  const res = await page.request.post('/api/forms/huangjuan-2027/submit', {
+  const res = await page.request.post('/api/p/huangjuan-2027/questions/submit', {
     headers: { origin: new URL(page.url() || 'http://localhost:3123').origin },
     data: {
       respondent: { nickname: '種子' },
@@ -25,11 +25,11 @@ async function login(page: Page) {
   await expect(page.getByText('帳號或密碼不正確')).toBeVisible()
   await page.getByLabel('密碼').fill('tester-password-123')
   await page.getByRole('button', { name: '登入' }).click()
-  await expect(page.getByRole('heading', { name: '徵集表單' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: '活動' })).toBeVisible()
 }
 
 test('後台需要登入', async ({ request }) => {
-  const res = await request.get('/api/admin/forms')
+  const res = await request.get('/api/admin/events')
   expect(res.status()).toBe(401)
 })
 

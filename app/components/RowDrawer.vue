@@ -1,11 +1,17 @@
 <script setup lang="ts">
-import type { Answers, FormGroup, FormSchema } from '#shared/schema'
+import { isBlock, type Answers, type FormField, type FormGroup, type FormSchema } from '#shared/schema'
 import { ITEM_STATUSES } from '#shared/status'
-import type { ApiItem } from '~/utils/workbook'
+import type { ApiFile, ApiItem } from '~/utils/workbook'
 import { formatTime } from '~/utils/workbook'
 
 /** 單列展開：題目、答案、註解這種長文字，在格子裡看不完，這裡完整攤開並可修改 */
-const props = defineProps<{ item: ApiItem, schema: FormSchema, group: FormGroup, position: string, hasPrev: boolean, hasNext: boolean }>()
+const props = defineProps<{ item: ApiItem, schema: FormSchema, group: FormGroup, files: ApiFile[], position: string, hasPrev: boolean, hasNext: boolean }>()
+const editable = (fields: FormField[]) => fields.filter(f => !isBlock(f) && f.type !== 'file')
+const fileFields = computed(() => [...props.schema.respondent, ...props.group.fields].filter(f => f.type === 'file'))
+const filesOf = (f: FormField) => {
+  const ids = [...(Array.isArray(props.item.data[f.key]) ? props.item.data[f.key] as string[] : []), ...(Array.isArray(props.item.respondent[f.key]) ? props.item.respondent[f.key] as string[] : [])]
+  return props.files.filter(x => ids.includes(x.id))
+}
 const emit = defineEmits<{
   close: []
   prev: []
@@ -74,8 +80,20 @@ onMounted(() => nextTick(() => panel.value?.focus()))
 
     <div class="drawer__body">
       <div class="drawer__fields">
-        <FieldInput v-for="f in schema.respondent" :key="f.key" :field="{ ...f, required: false }" :answers="respondent" path="respondent" :errors="errors" :id-base="`d-r-${item.id}`" />
-        <FieldInput v-for="f in group.fields" :key="f.key" :field="{ ...f, required: false }" :answers="answers" :path="`d`" :errors="errors" :id-base="`d-${item.id}`" />
+        <FieldInput v-for="f in editable(schema.respondent)" :key="f.key" :field="{ ...f, required: false }" :answers="respondent" path="respondent" :errors="errors" :id-base="`d-r-${item.id}`" />
+        <FieldInput v-for="f in editable(group.fields)" :key="f.key" :field="{ ...f, required: false }" :answers="answers" :path="`d`" :errors="errors" :id-base="`d-${item.id}`" />
+      </div>
+      <div v-for="f in fileFields" :key="f.key" class="drawer__files">
+        <p class="drawer__files-label">{{ f.label }}</p>
+        <ul v-if="filesOf(f).length">
+          <li v-for="x in filesOf(f)" :key="x.id">
+            <a :href="`/api/admin/uploads/${x.id}`" target="_blank" rel="noopener">
+              <img v-if="x.mime.startsWith('image/')" :src="`/api/admin/uploads/${x.id}`" alt="" loading="lazy">
+              <span>{{ x.name }}</span>
+            </a>
+          </li>
+        </ul>
+        <p v-else class="drawer__hint">沒有上傳</p>
       </div>
       <label class="drawer__note">
         <span>主辦備註（不會公開）</span>
@@ -110,6 +128,11 @@ onMounted(() => nextTick(() => panel.value?.focus()))
 .pill--on.pill--red { background: var(--red); border-color: var(--red); color: var(--on-red); }
 .drawer__body { flex: 1; overflow: auto; padding: 18px 20px 28px; }
 .drawer__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.drawer__files { margin-top: 18px; }
+.drawer__files-label { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+.drawer__files ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .6rem; }
+.drawer__files a { display: flex; flex-direction: column; gap: .3rem; font-size: .82rem; overflow-wrap: anywhere; }
+.drawer__files img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--rule); }
 .drawer__note { display: flex; flex-direction: column; gap: .35rem; margin-top: 24px; padding-top: 18px; border-top: 1px dashed var(--rule); font-weight: 700; font-size: .92rem; }
 .drawer__note textarea { border: 1.5px solid var(--ink); background: var(--field); padding: .5rem .7rem; font-weight: 400; resize: vertical; }
 .drawer__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 12px 20px; border-top: 1.5px solid var(--ink); }

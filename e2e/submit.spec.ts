@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/huangjuan-2027/questions')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
 })

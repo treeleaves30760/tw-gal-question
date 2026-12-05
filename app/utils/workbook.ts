@@ -1,5 +1,5 @@
 import { FormulaEngine, CellError } from '#shared/sheet'
-import { displayAnswer, type FormField, type FormSchema, type Answers } from '#shared/schema'
+import { displayAnswer, inputFields, isNumeric, type FormField, type FormSchema, type Answers } from '#shared/schema'
 import { ITEM_STATUSES, statusLabel } from '#shared/status'
 import { columnLetter, normalizeFormula, shiftFormulaRows } from '#shared/formula'
 
@@ -14,12 +14,28 @@ export interface ApiTab {
   meta: { widths?: Record<string, number>, columns?: ExtraColumn[], hidden?: string[], rows?: number, cols?: number }
 }
 export interface ApiCell { tabId: number, row: string, col: string, raw: string }
+export interface ApiFile { id: string, name: string, mime: string, size: number, submissionId: number, field: string | null }
 export interface WorkbookData {
-  form: { id: number, slug: string, title: string, schema: FormSchema, status: 'open' | 'closed', isDefault: boolean }
+  form: { id: number, eventId: number, eventSlug: string, slug: string, title: string, schema: FormSchema, status: 'draft' | 'open' | 'closed' }
   tabs: ApiTab[]
   items: ApiItem[]
   cells: ApiCell[]
+  files: ApiFile[]
   fetchedAt: string
+}
+
+/**
+ * 一個答案放進試算表時的值：數字類題型放數字（才能加總、平均），
+ * 檔案放檔名，其餘當文字。
+ */
+export function answerCell(field: FormField, answers: Answers, files: ApiFile[] = []): string | number | null {
+  const raw = answers[field.key]
+  if (isNumeric(field) && typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) return Number(raw)
+  if (field.type === 'file') {
+    const ids = Array.isArray(raw) ? raw : []
+    return asText(ids.map(id => files.find(f => f.id === id)?.name ?? '（檔案）').join('、'))
+  }
+  return asText(displayAnswer(field, answers))
 }
 
 /* ───────── 欄位模型 ───────── */
@@ -60,8 +76,8 @@ export function responseColumns(schema: FormSchema, tab: ApiTab): Column[] {
   const cols: Column[] = [
     { key: 'id', title: '編號', kind: 'id', width: 0 },
     { key: 'created', title: '投稿時間', kind: 'created', width: 0 },
-    ...schema.respondent.map(f => ({ key: `r_${f.key}`, title: f.label, kind: 'respondent' as const, field: f, width: 0 })),
-    ...(group?.fields ?? []).map(f => ({ key: `f_${f.key}`, title: f.label, kind: 'field' as const, field: f, width: 0 })),
+    ...inputFields(schema.respondent).map(f => ({ key: `r_${f.key}`, title: f.label, kind: 'respondent' as const, field: f, width: 0 })),
+    ...inputFields(group?.fields ?? []).map(f => ({ key: `f_${f.key}`, title: f.label, kind: 'field' as const, field: f, width: 0 })),
     { key: 'status', title: '狀態', kind: 'status', width: 0, options: ITEM_STATUSES.map(s => ({ value: s.value, label: s.label })) },
     { key: 'note', title: '備註', kind: 'note', width: 0 },
     ...(tab.meta.columns ?? []).map(x => ({ key: x.id, title: x.title, kind: 'extra' as const, extra: x, width: 0 }))
@@ -88,7 +104,7 @@ export const formatTime = (iso: string) => {
 }
 
 /** 表單資料一律當文字放進公式引擎（開頭的 ' 讓「=」「007」之類的內容不會被當成公式或數字） */
-const asText = (s: string) => (s === '' ? null : `'${s}`)
+function asText(s: string) { return s === '' ? null : `'${s}` }
 
 /* ───────── 活頁簿 ───────── */
 export class Workbook {
@@ -114,8 +130,8 @@ export class Workbook {
             switch (c.kind) {
               case 'id': return item.id
               case 'created': return asText(formatTime(item.createdAt))
-              case 'respondent': return asText(displayAnswer(c.field!, item.respondent))
-              case 'field': return asText(displayAnswer(c.field!, item.data))
+              case 'respondent': return answerCell(c.field!, item.respondent, data.files)
+              case 'field': return answerCell(c.field!, item.data, data.files)
               case 'status': return statusLabel(item.status)
               case 'note': return asText(item.note)
               case 'extra': {
