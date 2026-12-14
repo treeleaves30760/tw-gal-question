@@ -84,6 +84,8 @@ describe('公式引擎：統計分頁會用到的寫法', () => {
   })
   it('文字與日期函數（中文以字為單位）', () => {
     expect(calc('=LEN("千戀＊萬花")')).toBe(5)
+    expect(calc('=TRIM("　 甲   乙　丙　")')).toBe('甲 乙　丙')
+    expect(calc('=TRIM("　   ")')).toBe('')
     expect(calc('=LEFT("千戀＊萬花",2)&RIGHT("abc")')).toBe('千戀c')
     expect(calc('=MID("單元一 柚子社",5,3)')).toBe('柚子社')
     expect(calc('=FIND("柚",題目!D2)')).toBe(5)

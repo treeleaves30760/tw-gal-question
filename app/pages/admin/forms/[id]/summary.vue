@@ -74,11 +74,11 @@ const sections = computed(() => data.value
 
             <table v-if="f.options" class="bars">
               <caption class="sr-only">{{ f.label }}各選項的次數</caption>
-              <thead class="sr-only"><tr><th>選項</th><th>次數</th><th>比例</th></tr></thead>
+              <thead class="sr-only"><tr><th scope="col">選項</th><th scope="col" aria-hidden="true">長條圖</th><th scope="col">次數</th><th scope="col">比例</th></tr></thead>
               <tbody>
                 <tr v-for="o in f.options" :key="o.value" :title="`${o.label}：${o.count} 次（${share(o.count, f.answered)}）`">
                   <th scope="row" class="bars__label">{{ o.label }}</th>
-                  <td class="bars__track"><span class="bars__bar" :style="{ width: pct(o.count, f.options) }" /></td>
+                  <td class="bars__track" aria-hidden="true"><span class="bars__bar" :style="{ width: pct(o.count, f.options) }" /></td>
                   <td class="bars__num">{{ o.count }}</td>
                   <td class="bars__pct">{{ share(o.count, f.answered) }}</td>
                 </tr>
@@ -99,11 +99,11 @@ const sections = computed(() => data.value
               </dl>
               <table v-if="f.distribution" class="bars bars--dist">
                 <caption class="sr-only">{{ f.label }}的分數分布</caption>
-                <thead class="sr-only"><tr><th>分數</th><th>人數</th><th>比例</th></tr></thead>
+                <thead class="sr-only"><tr><th scope="col">分數</th><th scope="col" aria-hidden="true">長條圖</th><th scope="col">人數</th><th scope="col">比例</th></tr></thead>
                 <tbody>
                   <tr v-for="d in f.distribution" :key="d.value" :title="`${d.value} 分：${d.count} 人`">
                     <th scope="row" class="bars__label">{{ f.type === 'rating' ? `${d.value} 星` : d.value }}</th>
-                    <td class="bars__track"><span class="bars__bar" :style="{ width: pct(d.count, f.distribution) }" /></td>
+                    <td class="bars__track" aria-hidden="true"><span class="bars__bar" :style="{ width: pct(d.count, f.distribution) }" /></td>
                     <td class="bars__num">{{ d.count }}</td>
                     <td class="bars__pct">{{ share(d.count, f.answered) }}</td>
                   </tr>
