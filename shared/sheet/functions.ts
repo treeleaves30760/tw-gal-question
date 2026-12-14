@@ -365,7 +365,7 @@ regElem('MID', 3, 3, (x, s, n) => {
   if (start < 1 || k < 0) throw err('#VALUE!')
   return chars(str(x)).slice(start - 1, start - 1 + k).join('')
 })
-regElem('TRIM', 1, 1, x => str(x).replace(/^[\s　]+|[\s　]+$/g, '').replace(/ {2,}/g, ' '))
+regElem('TRIM', 1, 1, x => str(x).trim().replace(/ {2,}/g, ' '))
 regElem('CLEAN', 1, 1, x => str(x).replace(/\p{Cc}/gu, ''))
 regElem('UPPER', 1, 1, x => str(x).toUpperCase())
 regElem('LOWER', 1, 1, x => str(x).toLowerCase())

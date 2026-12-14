@@ -99,9 +99,12 @@ spec:
             requests:
               cpu: 50m
               memory: 128Mi
+              # 容器日誌及可寫層；資料庫與上傳檔案使用獨立 PVC。
+              ephemeral-storage: 64Mi
             limits:
               cpu: "1"
               memory: 512Mi
+              ephemeral-storage: 1Gi
           startupProbe:
             httpGet: { path: /api/health, port: http }
             periodSeconds: 2
